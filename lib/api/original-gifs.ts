@@ -20,6 +20,7 @@ The title shown on the site is the filename, prettified -- name files like
 import { cached } from "@/lib/cache";
 import type { GifItem } from "./gifs";
 import DESCRIPTIONS from "@/lib/data/sticker-descriptions.json";
+import CDN_FILES from "@/lib/data/sticker-cdn-files.json";
 
 // Per-sticker alt + description written from the actual image by
 // scripts/describe-stickers.mjs.
@@ -32,6 +33,14 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // service role key bypasses that; the anon key needs the policy in
 // docs/DEPLOYMENT.md. The key is never sent to the browser.
 const SUPABASE_ANON_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+// Stickers hosted on Cloudflare R2 (no egress fees). The file list lives in
+// lib/data/sticker-cdn-files.json, written by scripts/upload-stickers-r2.mjs,
+// so these stickers need no storage API call at request time: a storage
+// outage can no longer empty the collection pages. Files listed there win
+// over a Supabase file with the same name.
+const CDN_URL = (process.env.NEXT_PUBLIC_STICKER_CDN_URL || "").replace(/\/+$/, "");
+type CdnFile = { name: string; width: number; height: number; uploadedAt: string };
 
 const IMAGE_EXT = new Set([".gif", ".png", ".webp", ".jpg", ".jpeg"]);
 
@@ -101,21 +110,36 @@ async function listBucket(): Promise<StorageObject[]> {
   }
 }
 
+function toItem(filename: string, url: string, width = 480, height = 480): GifItem {
+  const id = idFromFilename(filename);
+  return {
+    id,
+    source: "original" as GifItem["source"],
+    title: titleFromFilename(filename),
+    previewUrl: url,
+    fullUrl: url,
+    width,
+    height,
+    alt: DESC[id]?.alt,
+    description: DESC[id]?.description,
+  };
+}
+
+/** Stickers on the R2 CDN, newest upload first. Empty until
+ * NEXT_PUBLIC_STICKER_CDN_URL is set. */
+function listCdnStickers(): GifItem[] {
+  if (!CDN_URL) return [];
+  return [...(CDN_FILES as CdnFile[])]
+    .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))
+    .map((f) => toItem(f.name, `${CDN_URL}/${encodeURIComponent(f.name)}`, f.width, f.height));
+}
+
 export async function listOriginalGifs(): Promise<GifItem[]> {
+  const cdn = listCdnStickers();
+  const onCdn = new Set(cdn.map((g) => g.id));
   const files = await listBucket();
-  return files.map(
-    (f): GifItem => ({
-      id: idFromFilename(f.name),
-      source: "original" as GifItem["source"],
-      title: titleFromFilename(f.name),
-      previewUrl: publicUrl(f.name),
-      fullUrl: publicUrl(f.name),
-      width: 480,
-      height: 480,
-      alt: DESC[idFromFilename(f.name)]?.alt,
-      description: DESC[idFromFilename(f.name)]?.description,
-    })
-  );
+  const supabase = files.filter((f) => !onCdn.has(idFromFilename(f.name))).map((f) => toItem(f.name, publicUrl(f.name)));
+  return [...cdn, ...supabase];
 }
 
 export async function getOriginalGifById(id: string): Promise<GifItem | null> {

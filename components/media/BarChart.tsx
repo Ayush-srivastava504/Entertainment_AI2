@@ -18,12 +18,15 @@ export function BarChart({
   max = 10,
   unit = "",
   caption,
+  decimals = 1,
 }: {
   title: string;
   items: BarChartItem[];
   max?: number;
   unit?: string;
   caption?: string;
+  /** Digits after the point in the value label (0 for counts). */
+  decimals?: number;
 }) {
   if (items.length === 0) return null;
 
@@ -46,7 +49,7 @@ export function BarChart({
                   )}
                 </span>
                 <span className="shrink-0 font-bold tabular-nums text-ink">
-                  {item.value.toFixed(1)}
+                  {item.value.toFixed(decimals)}
                   {unit}
                 </span>
               </div>

@@ -92,6 +92,13 @@ export const STICKER_COLLECTIONS: StickerCollection[] = [
     prefix: "tsundere-",
   },
   {
+    slug: "chibi",
+    label: "Chibi",
+    heading: "Chibi Anime Girl Stickers",
+    description: "Original chibi anime girl stickers for WhatsApp and Discord: Hi!, LOL, OK!, heart eyes, crying, sorry, thank you and good night.",
+    prefix: "chibi-",
+  },
+  {
     slug: "animated",
     label: "Animated GIFs",
     heading: "Animated Anime Girl GIFs",

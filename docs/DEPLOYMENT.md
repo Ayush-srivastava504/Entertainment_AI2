@@ -48,6 +48,43 @@ redirects `www.animegirl4u.com`. If the domain changes, also update that
 redirect, the hard-coded URL in `.github/workflows/crawl.yml`, and
 `mobile/capacitor.config.json`.
 
+## Stickers on Cloudflare R2 (current)
+
+In November 2026 the Supabase project was restricted for `exceed_egress_quota`
+(HTTP 402), which emptied every `/stickers` page. New stickers are served from
+Cloudflare R2, which has no egress fees. The site does not call R2 at request
+time: the file list is `lib/data/sticker-cdn-files.json`, so a storage outage
+can no longer empty a collection page.
+
+One-time setup:
+
+1. Cloudflare dashboard -> R2 -> Create bucket (e.g. `animegirl4u-stickers`).
+2. Bucket -> Settings -> Public access: connect a custom domain such as
+   `stickers.animegirl4u.com` (recommended, cached by Cloudflare's CDN) or
+   enable the `r2.dev` subdomain.
+3. Bucket -> Settings -> CORS policy, so "Copy for WhatsApp" can read the image:
+   `[{"AllowedOrigins":["https://animegirl4u.com"],"AllowedMethods":["GET","HEAD"],"AllowedHeaders":["*"],"MaxAgeSeconds":86400}]`
+4. R2 -> Manage API tokens -> Create token with **Object Read & Write** on that
+   bucket. Put `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+   `R2_BUCKET` and `NEXT_PUBLIC_STICKER_CDN_URL` in your local `.env`.
+5. Vercel -> Settings -> Environment Variables: add only
+   `NEXT_PUBLIC_STICKER_CDN_URL`.
+
+Uploading:
+
+```bash
+# a folder of new stickers (file name prefix = collection, e.g. chibi-*.png)
+node --env-file=.env scripts/upload-stickers-r2.mjs ./my-stickers
+# copy the old Supabase stickers over, once Supabase answers again
+node --env-file=.env scripts/upload-stickers-r2.mjs --from-supabase
+```
+
+Then commit `lib/data/sticker-cdn-files.json` and deploy. A sticker that is
+on R2 and also in Supabase is served from R2.
+
+The chibi set is drawn by `scripts/chibi-stickers/generate.py` (SVG) and
+rendered by `render.py` (`pip install resvg-py pillow`).
+
 ## Original GIFs (Supabase Storage)
 
 Original GIFs are not stored in git. They are served from a public Supabase

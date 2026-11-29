@@ -5,7 +5,10 @@ import { getBaseUrl, SITE_NAME } from "@/lib/site";
 import { fitTitle, INDEX_ROBOTS } from "@/lib/seo";
 import { breadcrumbNode, graph, imageObject, jsonLdString, WEBSITE_ID } from "@/lib/jsonld";
 import { STICKER_COLLECTION_ABOUT } from "@/lib/data/collection-about";
+import { STICKER_COLLECTION_GUIDES } from "@/lib/data/collection-guides";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { BarChart } from "@/components/media/BarChart";
+import { Faq } from "@/components/ui/Faq";
 import StickerCard from "@/components/stickers/StickerCard";
 import {
   STICKER_COLLECTIONS,
@@ -51,6 +54,7 @@ export default async function StickerCollectionPage({ params }: { params: Params
   const c = getStickerCollection(slug);
   if (!c) notFound();
   const items = await getStickersInCollection(slug);
+  const guide = STICKER_COLLECTION_GUIDES[slug];
 
   const BASE_URL = getBaseUrl();
   const path = `/stickers/${slug}`;
@@ -126,6 +130,64 @@ export default async function StickerCollectionPage({ params }: { params: Params
         </section>
       )}
 
+      {guide?.sections.map((s, i) => (
+        <section key={s.heading} className="mt-12 max-w-3xl" aria-labelledby={`guide-${i}`}>
+          <h2 id={`guide-${i}`} className="font-display text-2xl font-extrabold">
+            {s.heading}
+          </h2>
+          <div className="mt-3 space-y-3 leading-relaxed">
+            {s.paragraphs.map((p, j) => (
+              <p key={j}>{p}</p>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {guide?.table && (
+        <div className="mt-8 max-w-4xl overflow-x-auto rounded-2xl border-2 border-ink bg-surface">
+          <table className="w-full min-w-[560px] text-left text-[15px]">
+            <caption className="px-5 pt-4 text-left font-display text-lg font-bold">{guide.table.caption}</caption>
+            <thead>
+              <tr className="border-b-2 border-ink">
+                {guide.table.columns.map((c) => (
+                  <th key={c} scope="col" className="px-5 py-3 font-bold">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {guide.table.rows.map((r) => (
+                <tr key={r[0]} className="border-b border-fog last:border-0">
+                  <th scope="row" className="px-5 py-3 font-semibold">
+                    {r[0]}
+                  </th>
+                  <td className="px-5 py-3">{r[1]}</td>
+                  <td className="px-5 py-3">{r[2]}</td>
+                  <td className="px-5 py-3 text-muted">{r[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {guide && guide.charts.length > 0 && (
+        <div className="mt-8 grid max-w-5xl gap-6 md:grid-cols-2">
+          {guide.charts.map((ch) => (
+            <BarChart
+              key={ch.title}
+              title={ch.title}
+              caption={ch.caption}
+              unit={ch.unit}
+              max={ch.max}
+              decimals={ch.decimals}
+              items={ch.items}
+            />
+          ))}
+        </div>
+      )}
+
       {items.some((g) => g.description) && (
         <section className="mt-12 max-w-3xl" aria-labelledby="in-collection">
           <h2 id="in-collection" className="font-display text-2xl font-extrabold">
@@ -144,6 +206,12 @@ export default async function StickerCollectionPage({ params }: { params: Params
               ))}
           </ul>
         </section>
+      )}
+
+      {guide && guide.faq.length > 0 && (
+        <div className="mt-12 max-w-3xl">
+          <Faq items={guide.faq} title={`${c.label} stickers: common questions`} />
+        </div>
       )}
 
       {!items.length && (
