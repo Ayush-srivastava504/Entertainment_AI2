@@ -172,7 +172,7 @@ depth from the homepage and response time.
 | noindex, follow on search and parameter variants | `app/anime-characters/page.tsx`, `app/stickers/page.tsx`, `app/stickers/maker/page.tsx` |
 | Movie guides added to the sitemap | `lib/sitemap.ts` (`INCLUDE_MOVIES`) |
 | 5 empty character profiles set to `noindex = true` (database, not code) | `anime_characters` rows: shinpei-goto, lily-flambert, pia-rockwell, karen-so-whats-wrong-with-getting, sonarue-maywood |
-| Stickers served from Cloudflare R2 via a committed file list, merged with Supabase; a storage outage (Supabase `exceed_egress_quota`, Nov 2026) can no longer empty `/stickers/*` | `lib/api/original-gifs.ts`, `lib/data/sticker-cdn-files.json`, `scripts/upload-stickers-r2.mjs` |
+| Stickers served from a Cloudflare Workers static-assets CDN via a committed file list, merged with Supabase; a storage outage (Supabase `exceed_egress_quota`, Nov 2026) can no longer empty `/stickers/*` | `lib/api/original-gifs.ts`, `lib/data/sticker-cdn-files.json`, `scripts/publish-stickers.mjs` |
 | Long-form collection guides: extra H2 sections, a "which sticker when" table, real-data bar charts and an FAQ (FAQPage JSON-LD). First one: `/stickers/chibi` (12 original chibi stickers, ~2,500 words) | `lib/data/collection-guides.ts`, `app/stickers/[collection]/page.tsx` |
 
 ---

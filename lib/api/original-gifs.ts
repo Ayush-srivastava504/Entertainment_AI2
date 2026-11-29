@@ -34,12 +34,13 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // docs/DEPLOYMENT.md. The key is never sent to the browser.
 const SUPABASE_ANON_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-// Stickers hosted on Cloudflare R2 (no egress fees). The file list lives in
-// lib/data/sticker-cdn-files.json, written by scripts/upload-stickers-r2.mjs,
+// Stickers hosted on the sticker CDN: a Cloudflare Workers static-assets
+// site (free plan, no bandwidth fees). The file list lives in
+// lib/data/sticker-cdn-files.json, written by scripts/publish-stickers.mjs,
 // so these stickers need no storage API call at request time: a storage
 // outage can no longer empty the collection pages. Files listed there win
 // over a Supabase file with the same name.
-const CDN_URL = (process.env.NEXT_PUBLIC_STICKER_CDN_URL || "").replace(/\/+$/, "");
+const CDN_URL = (process.env.NEXT_PUBLIC_STICKER_CDN_URL || "https://animegirl4u-stickers.ayushwww4.workers.dev").replace(/\/+$/, "");
 type CdnFile = { name: string; width: number; height: number; uploadedAt: string };
 
 const IMAGE_EXT = new Set([".gif", ".png", ".webp", ".jpg", ".jpeg"]);
@@ -125,8 +126,7 @@ function toItem(filename: string, url: string, width = 480, height = 480): GifIt
   };
 }
 
-/** Stickers on the R2 CDN, newest upload first. Empty until
- * NEXT_PUBLIC_STICKER_CDN_URL is set. */
+/** Stickers on the sticker CDN, newest upload first. */
 function listCdnStickers(): GifItem[] {
   if (!CDN_URL) return [];
   return [...(CDN_FILES as CdnFile[])]
