@@ -127,7 +127,8 @@ export async function buildSitemapByName(name: string): Promise<string | null> {
       { loc: `${BASE_URL}/stickers` },
       { loc: `${BASE_URL}/stickers/maker` },
       { loc: `${BASE_URL}/anime-girl-pfp` },
-      ...STICKER_COLLECTIONS.map((c, i) => ({ loc: `${BASE_URL}/stickers/${c.slug}`, images: stickerImages[i] })),
+      // Only sets that have images: an empty set redirects to /stickers.
+      ...STICKER_COLLECTIONS.flatMap((c, i) => (stickerImages[i].length ? [{ loc: `${BASE_URL}/stickers/${c.slug}`, images: stickerImages[i] }] : [])),
       { loc: `${BASE_URL}/wallpapers` },
       { loc: `${BASE_URL}/anime-characters/leads` },
       ...WALLPAPER_CATEGORIES.map((c) => ({
