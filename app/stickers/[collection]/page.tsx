@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getBaseUrl, SITE_NAME } from "@/lib/site";
 import { fitTitle, INDEX_ROBOTS } from "@/lib/seo";
 import { breadcrumbNode, graph, imageObject, jsonLdString, WEBSITE_ID } from "@/lib/jsonld";
@@ -53,16 +53,7 @@ export default async function StickerCollectionPage({ params }: { params: Params
   const { collection: slug } = await params;
   const c = getStickerCollection(slug);
   if (!c) notFound();
-  const [items, all] = await Promise.all([
-    getStickersInCollection(slug),
-    Promise.all(STICKER_COLLECTIONS.map((x) => getStickersInCollection(x.slug).then((list) => list.length > 0 ? x : null))),
-  ]);
-  // A set with no images (its files are not on the sticker CDN yet) is not a
-  // page: a temporary redirect to the hub, the same rule as the empty
-  // /watch-order hub. It is also left out of the sitemap and the chips below,
-  // and comes back by itself once its files are published.
-  if (!items.length) redirect("/stickers");
-  const liveCollections = all.filter((x): x is NonNullable<typeof x> => x !== null);
+  const items = await getStickersInCollection(slug);
   const guide = STICKER_COLLECTION_GUIDES[slug];
 
   const BASE_URL = getBaseUrl();
@@ -106,7 +97,7 @@ export default async function StickerCollectionPage({ params }: { params: Params
       </p>
 
       <nav aria-label="Sticker collections" className="mt-5 flex flex-wrap gap-2">
-        {liveCollections.map((x) => (
+        {STICKER_COLLECTIONS.map((x) => (
           <Link
             key={x.slug}
             href={`/stickers/${x.slug}`}
@@ -223,6 +214,11 @@ export default async function StickerCollectionPage({ params }: { params: Params
         </div>
       )}
 
+      {!items.length && (
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-ink/30 p-8 text-center">
+          <p className="font-semibold">No stickers in this collection yet.</p>
+        </div>
+      )}
 
       <p className="mt-10 flex flex-wrap gap-x-6 gap-y-2">
         <Link href="/stickers/maker" className="text-sm font-semibold text-beam underline underline-offset-4 hover:text-beamDeep">

@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { getIndexableEndingTopics, getIndexableWatchOrderTopics } from "@/lib/api/topic-hubs";
 import { STICKER_COLLECTIONS } from "@/lib/sticker-collections";
-
-const FOOTER_STICKER_SETS = ["chibi", "tsundere", "gothic", "reactions"];
 import { WALLPAPER_CATEGORIES } from "@/lib/wallpapers";
 import { getFeaturedFranchises } from "@/lib/api/franchises";
 import { getLatestGuideLinks } from "@/lib/api/hub";
@@ -57,8 +55,7 @@ export default async function Footer() {
           <ul className="mt-2">
             <li><Link href="/stickers" className={linkClass}>Anime girl GIFs &amp; stickers</Link></li>
             <li><Link href="/anime-girl-pfp" className={linkClass}>Anime girl PFP</Link></li>
-            {/* Sets with images on the sticker CDN (empty sets redirect). */}
-            {STICKER_COLLECTIONS.filter((c) => FOOTER_STICKER_SETS.includes(c.slug)).map((c) => (
+            {STICKER_COLLECTIONS.slice(0, 4).map((c) => (
               <li key={c.slug}>
                 <Link href={`/stickers/${c.slug}`} className={linkClass}>{c.label} stickers</Link>
               </li>

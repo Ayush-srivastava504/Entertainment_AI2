@@ -67,7 +67,7 @@ export const STICKER_COLLECTIONS: StickerCollection[] = [
     slug: "ghibli-style",
     label: "Ghibli Style",
     heading: "Ghibli Style Cute Girl Stickers",
-    description: "Soft, hand-drawn Ghibli-style anime girl stickers: witches, broom riders, forest spirits and tea time.",
+    description: "Soft, cozy chibi Ghibli-style anime girl stickers: witches, broom riders, forest spirits and tea time.",
     prefix: "ghibli-style-",
   },
   {

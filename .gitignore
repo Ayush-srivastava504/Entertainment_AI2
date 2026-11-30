@@ -13,3 +13,4 @@ tsconfig.tsbuildinfo
 /original-gifs-for-supabase/
 seo-audit-report.json
 seo-gate-report.json
+__pycache__/
